@@ -1,0 +1,47 @@
+# ==========================================
+# VIRTUAL GAMER PC - FPS BOOST
+# Windows 10 / Windows 11
+# ==========================================
+
+Write-Host "================================"
+Write-Host "      VIRTUAL GAMER PC"
+Write-Host "================================"
+
+# Verificar administrador
+$isAdmin = ([Security.Principal.WindowsPrincipal](
+    [Security.Principal.WindowsIdentity]::GetCurrent()
+)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+if (-not $isAdmin) {
+    Write-Host "Execute como administrador!"
+    exit
+}
+
+# Ativar plano de energia de alto desempenho
+powercfg /setactive SCHEME_MIN
+
+# Desativar Game DVR
+reg add "HKCU\System\GameConfigStore" `
+ /v GameDVR_Enabled /t REG_DWORD /d 0 /f
+
+# Ativar Game Mode
+reg add "HKCU\Software\Microsoft\GameBar" `
+ /v AutoGameModeEnabled /t REG_DWORD /d 1 /f
+
+# Limpar arquivos temporários do usuário
+Write-Host "Limpando arquivos temporarios..."
+Remove-Item "$env:TEMP\*" `
+ -Recurse -Force -ErrorAction SilentlyContinue
+
+# Mostrar informações do computador
+Write-Host "Processador:"
+Get-CimInstance Win32_Processor |
+ Select-Object -ExpandProperty Name
+
+Write-Host "Memoria RAM:"
+Get-CimInstance Win32_ComputerSystem |
+ Select-Object TotalPhysicalMemory
+
+Write-Host "Otimizacao concluida!"
+Write-Host "Reinicie o computador."
+        
